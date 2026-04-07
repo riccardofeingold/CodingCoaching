@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1200" viewBox="0 0 960 1200" role="img" aria-labelledby="title desc">
+  <title id="title">Profile Placeholder</title>
+  <desc id="desc">Blue themed placeholder portrait for a personal profile image.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1D43"/>
+      <stop offset="55%" stop-color="#112451"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <radialGradient id="light" cx="78%" cy="18%" r="62%">
+      <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#93C5FD" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="960" height="1200" fill="url(#bg)"/>
+  <rect width="960" height="1200" fill="url(#light)"/>
+
+  <circle cx="480" cy="410" r="152" fill="#DBEAFE" fill-opacity="0.9"/>
+  <path d="M220 1050c14-220 124-336 260-336s246 116 260 336" fill="#DBEAFE" fill-opacity="0.9"/>
+
+  <rect x="116" y="1040" width="728" height="84" rx="42" fill="#60A5FA" fill-opacity="0.18"/>
+  <text x="480" y="1088" text-anchor="middle" fill="#DBEAFE" font-family="sans-serif" font-size="34" font-weight="700" letter-spacing="1.2">
+    ADD YOUR PHOTO IN assets/
+  </text>
+</svg>
