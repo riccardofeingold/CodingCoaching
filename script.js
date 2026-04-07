@@ -39,7 +39,7 @@ function setText(id, value) {
 function createListItem(text) {
   const li = document.createElement("li");
   li.className =
-    "rounded-xl border border-blue-200/20 bg-blue-deep/45 px-4 py-3 text-blue-100 shadow-sm";
+    "rounded-xl border border-blue-200/35 bg-night/80 px-4 py-3 text-slate-100 shadow-sm";
   li.textContent = text;
   return li;
 }
