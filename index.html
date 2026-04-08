@@ -4,228 +4,791 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Code Coaching | Personal Site</title>
-    <meta
-      name="description"
-      content="Personal coding coaching website for programming exercises, debugging help, and Zoom sessions."
-    />
+    <meta name="description" content="Personal coding coaching website for programming exercises, debugging help, and Zoom sessions." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
-    <script>
-      tailwind = {
-        config: {
-          theme: {
-            extend: {
-              colors: {
-                night: "#01030A",
-                "night-soft": "#071126",
-                "blue-deep": "#0C1F49",
-                "blue-glow": "#2563EB",
-                "blue-mist": "#93C5FD",
-                "ink-soft": "#DBE7FF"
-              },
-              fontFamily: {
-                display: ["Sora", "sans-serif"],
-                mono: ["IBM Plex Mono", "monospace"]
-              },
-              keyframes: {
-                rise: {
-                  "0%": { opacity: "0", transform: "translateY(16px)" },
-                  "100%": { opacity: "1", transform: "translateY(0)" }
-                },
-                pulseGlow: {
-                  "0%, 100%": { opacity: "0.55" },
-                  "50%": { opacity: "0.95" }
-                }
-              },
-              animation: {
-                rise: "rise 720ms ease-out both",
-                "pulse-glow": "pulseGlow 4s ease-in-out infinite"
-              },
-              boxShadow: {
-                aura: "0 0 0 1px rgba(147,197,253,.35), 0 24px 80px rgba(2,6,23,.72)"
-              }
-            }
-          }
-        }
-      };
-    </script>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+      /* ── Tokens ──────────────────────────────────────────── */
+      :root {
+        --bg0:          #03070f;
+        --bg1:          #060d1a;
+        --bg2:          #091422;
+        --card:         #0b1a2e;
+        --card-border:  rgba(59,130,246,.16);
+        --card-hover:   rgba(59,130,246,.07);
+
+        --blue:         #3b82f6;
+        --blue-bright:  #60a5fa;
+        --blue-dark:    #1d4ed8;
+        --blue-glow:    rgba(59,130,246,.4);
+        --blue-faint:   rgba(59,130,246,.08);
+
+        --text:         #f1f5f9;
+        --muted:        #94a3b8;
+        --dim:          #64748b;
+
+        --r:   10px;
+        --r-sm: 7px;
+        --sans: 'Inter', system-ui, -apple-system, sans-serif;
+        --mono: 'JetBrains Mono', 'Consolas', monospace;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html { scroll-behavior: smooth; }
+
+      body {
+        font-family: var(--sans);
+        background: var(--bg0);
+        color: var(--text);
+        min-height: 100vh;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .hidden { display: none !important; }
+
+      ::-webkit-scrollbar            { width: 8px; }
+      ::-webkit-scrollbar-track      { background: var(--bg0); }
+      ::-webkit-scrollbar-thumb      { background: #1e3a5f; border-radius: 4px; }
+      ::-webkit-scrollbar-thumb:hover{ background: #2a5080; }
+
+      /* ── Layout helpers ──────────────────────────────────── */
+      .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+      .section    { padding: 88px 0; }
+
+      .section-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .12em;
+        color: var(--blue-bright);
+        margin-bottom: 10px;
+      }
+      .section-label::before {
+        content: '';
+        display: inline-block;
+        width: 16px; height: 1px;
+        background: var(--blue-bright);
+        opacity: .6;
+      }
+
+      .section-title {
+        font-size: clamp(28px, 4vw, 40px);
+        font-weight: 800;
+        color: var(--text);
+        letter-spacing: -.025em;
+        line-height: 1.15;
+        margin-bottom: 10px;
+      }
+
+      .section-sub {
+        font-size: 16px;
+        color: var(--muted);
+        line-height: 1.7;
+        max-width: 520px;
+      }
+
+      .section-header        { margin-bottom: 48px; }
+      .section-header.center { text-align: center; }
+      .section-header.center .section-sub { margin: 0 auto; }
+
+      hr.divider {
+        border: none;
+        border-top: 1px solid rgba(59,130,246,.07);
+      }
+
+      /* ── Buttons ─────────────────────────────────────────── */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border-radius: var(--r-sm);
+        padding: 11px 22px;
+        font-size: 14px;
+        font-weight: 600;
+        font-family: var(--sans);
+        text-decoration: none;
+        cursor: pointer;
+        transition: all .18s;
+        white-space: nowrap;
+      }
+      .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+      .btn-primary {
+        background: var(--blue);
+        color: #fff;
+        border: 1px solid transparent;
+      }
+      .btn-primary:hover {
+        background: #4a90f0;
+        box-shadow: 0 8px 28px var(--blue-glow);
+        transform: translateY(-1px);
+      }
+
+      .btn-ghost {
+        background: transparent;
+        color: var(--text);
+        border: 1px solid rgba(255,255,255,.12);
+      }
+      .btn-ghost:hover {
+        background: var(--blue-faint);
+        border-color: rgba(59,130,246,.35);
+        transform: translateY(-1px);
+      }
+
+      /* disabled state set via JS */
+      .btn-disabled {
+        opacity: .45;
+        pointer-events: none;
+      }
+
+      /* ── Nav ─────────────────────────────────────────────── */
+      nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: rgba(3,7,15,.82);
+        backdrop-filter: blur(18px);
+        border-bottom: 1px solid rgba(59,130,246,.1);
+      }
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 60px;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      .nav-brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text);
+        text-decoration: none;
+      }
+      .nav-dot {
+        width: 8px; height: 8px;
+        border-radius: 50%;
+        background: var(--blue);
+        box-shadow: 0 0 10px var(--blue-glow);
+        flex-shrink: 0;
+      }
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .nav-link {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        padding: 6px 12px;
+        border-radius: var(--r-sm);
+        transition: color .15s, background .15s;
+      }
+      .nav-link:hover { color: var(--text); background: var(--blue-faint); }
+
+      /* ── Hero ────────────────────────────────────────────── */
+      .hero {
+        position: relative;
+        padding: 104px 0 88px;
+        text-align: center;
+        overflow: hidden;
+      }
+      .hero-glow {
+        position: absolute;
+        top: -80px; left: 50%;
+        transform: translateX(-50%);
+        width: 900px; height: 600px;
+        background: radial-gradient(ellipse at 50% 30%,
+          rgba(59,130,246,.13) 0%, transparent 65%);
+        pointer-events: none;
+      }
+      .hero-glow2 {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(circle at 15% 60%, rgba(29,78,216,.07), transparent 45%),
+          radial-gradient(circle at 85% 25%, rgba(59,130,246,.06), transparent 40%);
+        pointer-events: none;
+      }
+      .hero-inner { position: relative; z-index: 1; }
+
+      .hero-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(59,130,246,.1);
+        border: 1px solid rgba(59,130,246,.22);
+        border-radius: 100px;
+        padding: 5px 15px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--blue-bright);
+        margin-bottom: 28px;
+      }
+      .hero-pill-dot {
+        width: 6px; height: 6px;
+        border-radius: 50%;
+        background: var(--blue-bright);
+        box-shadow: 0 0 8px var(--blue-glow);
+      }
+
+      .hero-h1 {
+        font-size: clamp(44px, 7.5vw, 76px);
+        font-weight: 900;
+        line-height: 1.06;
+        letter-spacing: -.035em;
+        color: var(--text);
+        margin-bottom: 22px;
+      }
+      .hero-h1 .grad {
+        background: linear-gradient(130deg, #93c5fd 0%, #3b82f6 45%, #a78bfa 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .hero-sub {
+        font-size: clamp(16px, 2.4vw, 19px);
+        color: var(--muted);
+        max-width: 520px;
+        margin: 0 auto 38px;
+        line-height: 1.7;
+        font-weight: 400;
+      }
+
+      .hero-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      #calendly-hint {
+        margin-top: 14px;
+        font-size: 12px;
+        color: var(--dim);
+        font-family: var(--mono);
+      }
+
+      /* ── Stats strip ─────────────────────────────────────── */
+      .stats-strip {
+        background: var(--bg1);
+        border-top: 1px solid rgba(59,130,246,.09);
+        border-bottom: 1px solid rgba(59,130,246,.09);
+      }
+      .stats-row {
+        display: flex;
+        align-items: stretch;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      .stat {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 30px 16px;
+        border-right: 1px solid rgba(59,130,246,.09);
+        text-align: center;
+        gap: 4px;
+      }
+      .stat:last-child { border-right: none; }
+      .stat-val {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--text);
+        letter-spacing: -.02em;
+        line-height: 1;
+      }
+      .stat-val .hi { color: var(--blue-bright); }
+      .stat-lbl { font-size: 13px; color: var(--muted); font-weight: 400; }
+
+      /* ── Services grid ───────────────────────────────────── */
+      #services-list {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        list-style: none;
+      }
+
+      .svc-card {
+        background: var(--card);
+        border: 1px solid var(--card-border);
+        border-radius: var(--r);
+        padding: 24px;
+        transition: border-color .2s, transform .2s, box-shadow .2s;
+      }
+      .svc-card:hover {
+        border-color: rgba(59,130,246,.38);
+        transform: translateY(-2px);
+        box-shadow: 0 14px 40px rgba(0,0,0,.35), 0 0 0 1px rgba(59,130,246,.09);
+      }
+      .svc-icon {
+        width: 40px; height: 40px;
+        background: rgba(59,130,246,.1);
+        border: 1px solid rgba(59,130,246,.2);
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--blue-bright);
+        margin-bottom: 14px;
+        flex-shrink: 0;
+      }
+      .svc-icon svg { width: 20px; height: 20px; }
+      .svc-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+      .svc-body  { font-size: 13px; color: var(--muted); line-height: 1.65; }
+
+      /* ── About ───────────────────────────────────────────── */
+      .about-layout {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        gap: 48px;
+        align-items: start;
+      }
+      .profile-card {
+        background: var(--card);
+        border: 1px solid var(--card-border);
+        border-radius: var(--r);
+        overflow: hidden;
+        position: sticky;
+        top: 80px;
+      }
+      .profile-img {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        display: block;
+      }
+      .profile-foot {
+        padding: 16px 18px;
+        border-top: 1px solid rgba(59,130,246,.1);
+      }
+      .profile-name { font-size: 16px; font-weight: 700; color: var(--text); }
+      .profile-role { font-size: 13px; color: var(--blue-bright); margin-top: 2px; font-weight: 500; }
+
+      .about-bio {
+        font-size: 16px;
+        color: var(--muted);
+        line-height: 1.8;
+        margin-bottom: 28px;
+      }
+
+      .ach-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+      .ach-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        font-size: 14px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+      .ach-dot {
+        flex-shrink: 0;
+        margin-top: 7px;
+        width: 5px; height: 5px;
+        border-radius: 50%;
+        background: var(--blue);
+        box-shadow: 0 0 7px var(--blue-glow);
+      }
+
+      /* ── Pricing ─────────────────────────────────────────── */
+      .pricing-wrap {
+        background: linear-gradient(145deg, #0c2050 0%, #091422 100%);
+        border: 1px solid rgba(59,130,246,.3);
+        border-radius: 16px;
+        padding: 56px 48px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .pricing-wrap::before {
+        content: '';
+        position: absolute;
+        top: -80px; left: 50%;
+        transform: translateX(-50%);
+        width: 400px; height: 260px;
+        background: radial-gradient(ellipse, rgba(59,130,246,.16), transparent 65%);
+        pointer-events: none;
+      }
+      .pricing-inner { position: relative; z-index: 1; }
+      .pricing-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(59,130,246,.14);
+        border: 1px solid rgba(59,130,246,.28);
+        border-radius: 100px;
+        padding: 4px 14px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .1em;
+        color: var(--blue-bright);
+        margin-bottom: 22px;
+      }
+      .pricing-num {
+        font-size: 64px;
+        font-weight: 900;
+        color: var(--text);
+        letter-spacing: -.04em;
+        line-height: 1;
+        margin-bottom: 6px;
+      }
+      .pricing-num sup {
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--muted);
+        vertical-align: super;
+        letter-spacing: 0;
+      }
+      .pricing-unit { font-size: 15px; color: var(--muted); margin-bottom: 16px; }
+      .pricing-free-tag {
+        display: inline-block;
+        background: rgba(74,222,128,.1);
+        border: 1px solid rgba(74,222,128,.22);
+        border-radius: 100px;
+        padding: 4px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #4ade80;
+        margin-bottom: 24px;
+      }
+      .pricing-desc {
+        font-size: 15px;
+        color: var(--muted);
+        max-width: 460px;
+        margin: 0 auto 32px;
+        line-height: 1.75;
+      }
+      .pricing-desc strong { color: var(--text); }
+
+      /* ── Prep + AGB cards ────────────────────────────────── */
+      .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+      .info-card {
+        background: var(--card);
+        border: 1px solid var(--card-border);
+        border-radius: var(--r);
+        padding: 28px;
+      }
+      .info-card-icon {
+        width: 38px; height: 38px;
+        background: rgba(59,130,246,.1);
+        border: 1px solid rgba(59,130,246,.2);
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--blue-bright);
+        margin-bottom: 14px;
+      }
+      .info-card-icon svg { width: 18px; height: 18px; }
+      .info-card-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 4px;
+      }
+      .info-card-sub {
+        font-size: 13px;
+        color: var(--dim);
+        margin-bottom: 16px;
+      }
+
+      .plain-list { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+      .plain-li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.65;
+        padding: 7px 8px;
+        border-radius: 6px;
+        transition: background .15s;
+      }
+      .plain-li:hover { background: var(--blue-faint); }
+      .plain-li-arrow { flex-shrink: 0; color: var(--blue); font-size: 11px; margin-top: 3px; }
+
+      /* ── Contact CTA ─────────────────────────────────────── */
+      .contact-band {
+        background: var(--bg1);
+        border-top: 1px solid rgba(59,130,246,.09);
+        border-bottom: 1px solid rgba(59,130,246,.09);
+        padding: 88px 0;
+        text-align: center;
+      }
+      .email-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--bg2);
+        border: 1px solid rgba(59,130,246,.22);
+        border-radius: var(--r-sm);
+        padding: 9px 18px;
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--blue-bright);
+        margin-top: 20px;
+      }
+      .email-chip svg { width: 13px; height: 13px; opacity: .7; }
+
+      /* ── Footer ──────────────────────────────────────────── */
+      footer {
+        padding: 26px 0;
+        border-top: 1px solid rgba(59,130,246,.07);
+      }
+      .foot-inner {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 13px;
+        color: var(--dim);
+      }
+
+      /* ── Animations ──────────────────────────────────────── */
+      @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(18px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+      .fade-up            { animation: fadeUp .6s ease-out both; }
+      .fade-up.d1         { animation-delay: .1s; }
+      .fade-up.d2         { animation-delay: .2s; }
+      .fade-up.d3         { animation-delay: .3s; }
+
+      /* ── Responsive ──────────────────────────────────────── */
+      @media (max-width: 960px) {
+        #services-list  { grid-template-columns: 1fr 1fr; }
+        .about-layout   { grid-template-columns: 1fr; }
+        .profile-card   { max-width: 240px; position: static; }
+      }
+      @media (max-width: 640px) {
+        .hero           { padding: 70px 0 60px; }
+        .section        { padding: 60px 0; }
+        #services-list  { grid-template-columns: 1fr; }
+        .two-col        { grid-template-columns: 1fr; }
+        .stats-row      { flex-direction: column; }
+        .stat           { border-right: none; border-bottom: 1px solid rgba(59,130,246,.09); padding: 22px 16px; }
+        .stat:last-child{ border-bottom: none; }
+        .pricing-wrap   { padding: 36px 22px; }
+        .nav-links      { display: none; }
+        .foot-inner     { flex-direction: column; gap: 8px; }
+      }
+    </style>
   </head>
-  <body class="min-h-screen bg-gradient-to-b from-[#01030A] via-[#071126] to-[#01030A] text-slate-50 font-display antialiased">
-    <div class="relative isolate overflow-hidden">
-      <div
-        class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(37,99,235,.14),transparent_40%),radial-gradient(circle_at_15%_22%,rgba(59,130,246,.1),transparent_30%),radial-gradient(circle_at_bottom_left,rgba(29,78,216,.08),transparent_40%)]"
-        aria-hidden="true"
-      ></div>
-      <div
-        class="pointer-events-none absolute -top-36 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-blue-glow/15 blur-3xl animate-pulse-glow"
-        aria-hidden="true"
-      ></div>
+  <body>
 
-      <main class="relative mx-auto max-w-6xl px-5 pb-16 pt-8 sm:px-7 lg:px-10">
-        <header class="mb-12 animate-rise">
-          <div
-            class="inline-flex items-center gap-2 rounded-full border border-blue-mist/60 bg-blue-deep/70 px-4 py-2 text-sm tracking-wide text-blue-50"
-          >
-            <span class="font-mono text-xs uppercase text-blue-mist">Code Coaching</span>
-            <span class="h-1.5 w-1.5 rounded-full bg-blue-mist"></span>
-            <span class="text-blue-100">Zoom Sessions</span>
+    <!-- ── Nav ──────────────────────────────────────────────── -->
+    <nav>
+      <div class="nav-inner">
+        <a href="#" class="nav-brand">
+          <div class="nav-dot"></div>
+          <span id="nav-name">Code Coaching</span>
+        </a>
+        <div class="nav-links">
+          <a href="#services" class="nav-link">Services</a>
+          <a href="#about"    class="nav-link">About</a>
+          <a href="#pricing"  class="nav-link">Pricing</a>
+          <a href="#contact"  class="nav-link">Contact</a>
+          <a id="nav-cta" href="#contact" class="btn btn-primary" style="margin-left:8px;padding:8px 18px;font-size:13px;">
+            Book a Session
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ── Hero ─────────────────────────────────────────────── -->
+    <section class="hero">
+      <div class="hero-glow"  aria-hidden="true"></div>
+      <div class="hero-glow2" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <div class="hero-pill fade-up">
+          <div class="hero-pill-dot"></div>
+          Programming Exercises &amp; Code Help &nbsp;·&nbsp; Zoom Sessions
+        </div>
+        <h1 class="hero-h1 fade-up d1">
+          Code smarter,<br><span class="grad">not harder.</span>
+        </h1>
+        <p class="hero-sub fade-up d2" id="headline">
+          Your coaching headline goes here.
+        </p>
+        <div class="hero-actions fade-up d3">
+          <a id="book-link" href="#" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Book a Free Session
+          </a>
+          <a id="email-link" href="#" class="btn btn-ghost">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            Email Me
+          </a>
+        </div>
+        <p id="calendly-hint" class="hidden"></p>
+      </div>
+    </section>
+
+    <!-- ── Stats strip ───────────────────────────────────────── -->
+    <div class="stats-strip">
+      <div class="stats-row">
+        <div class="stat">
+          <div class="stat-val"><span class="hi">Free</span></div>
+          <div class="stat-lbl">First hour for new students</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val">10 <span style="font-size:17px;color:var(--muted);font-weight:600;">CHF/hr</span></div>
+          <div class="stat-lbl">After the first session</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val"><span class="hi">1:1</span></div>
+          <div class="stat-lbl">Live Zoom sessions</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val">∞</div>
+          <div class="stat-lbl">Topics you can bring</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Services ──────────────────────────────────────────── -->
+    <section class="section" id="services">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-label">Services</div>
+          <h2 class="section-title">How I Help</h2>
+          <p class="section-sub">Practical, focused sessions — no fluff, just your code.</p>
+        </div>
+        <ul id="services-list"></ul>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- ── About ─────────────────────────────────────────────── -->
+    <section class="section" id="about">
+      <div class="container">
+        <div class="about-layout">
+          <div class="profile-card">
+            <img id="profile-image" src="assets/profile-placeholder.svg" alt="Profile photo" class="profile-img" />
+            <div class="profile-foot">
+              <div class="profile-name" id="about-name">Your Name</div>
+              <div class="profile-role">Code Coach</div>
+            </div>
           </div>
-        </header>
-
-        <section class="grid gap-8 lg:grid-cols-[1.2fr_.8fr] lg:items-stretch">
-          <article
-            class="animate-rise rounded-3xl border border-blue-mist/45 bg-night-soft/95 p-6 shadow-aura backdrop-blur-sm sm:p-8"
-          >
-            <p class="mb-4 inline-flex rounded-full bg-blue-glow/35 px-3 py-1 text-xs font-medium uppercase tracking-[0.14em] text-blue-50">
-              Programming Exercises and Code Help
-            </p>
-            <h1 id="name" class="text-3xl font-bold leading-tight text-white sm:text-5xl">
-              Your Name
-            </h1>
-            <p id="headline" class="mt-4 max-w-2xl text-lg text-blue-50 sm:text-xl">
-              Your coaching headline goes here.
-            </p>
-            <p id="bio" class="mt-4 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
+          <div>
+            <div class="section-label">About</div>
+            <h2 class="section-title">
+              Hi, I'm <span id="name" style="color:var(--blue-bright)">Your Name</span>
+            </h2>
+            <p class="about-bio" id="bio">
               Add a short intro about who you are and how you support people with coding.
             </p>
+            <ul id="achievements-list" class="ach-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
 
-            <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-              <a
-                id="book-link"
-                href="#"
-                class="inline-flex items-center justify-center rounded-xl bg-blue-500 px-6 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-100 focus-visible:ring-offset-2 focus-visible:ring-offset-night-soft"
-              >
-                Book via Calendly
-              </a>
-              <a
-                id="email-link"
-                href="#"
-                class="inline-flex items-center justify-center rounded-xl border border-blue-mist/55 bg-blue-deep/85 px-6 py-3 text-sm font-semibold text-blue-50 transition hover:-translate-y-0.5 hover:bg-blue-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-100 focus-visible:ring-offset-2 focus-visible:ring-offset-night-soft"
-              >
-                Email Me
-              </a>
+    <hr class="divider" />
+
+    <!-- ── Pricing ────────────────────────────────────────────── -->
+    <section class="section" id="pricing">
+      <div class="container">
+        <div class="section-header center">
+          <div class="section-label">Pricing</div>
+          <h2 class="section-title">Simple, fair pricing</h2>
+          <p class="section-sub">No subscriptions. No hidden fees. Pay only for what you use.</p>
+        </div>
+        <div class="pricing-wrap">
+          <div class="pricing-inner">
+            <div class="pricing-badge">Introductory Offer</div>
+            <div class="pricing-num"><sup>CHF</sup>0</div>
+            <div class="pricing-unit">for your first hour</div>
+            <div class="pricing-free-tag">✓ First session completely free</div>
+            <p class="pricing-desc">
+              After the first session, continue at <strong>10 CHF per hour</strong>.
+              You choose what to work on — assignments, debugging, project feedback, or understanding difficult concepts.
+            </p>
+            <a id="pricing-cta" href="#" class="btn btn-primary" style="font-size:15px;padding:13px 28px;">
+              Start for Free
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- ── Before session + AGB ──────────────────────────────── -->
+    <section class="section">
+      <div class="container">
+        <div class="two-col">
+          <div class="info-card">
+            <div class="info-card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
             </div>
-            <p id="calendly-hint" class="mt-3 hidden text-sm text-blue-100"></p>
-          </article>
-
-          <aside
-            class="animate-rise rounded-3xl border border-blue-mist/45 bg-gradient-to-b from-blue-deep/95 to-night-soft/95 p-6 shadow-aura"
-            style="animation-delay: 120ms"
-          >
-            <div class="rounded-2xl border border-blue-100/25 bg-night/70 p-4">
-              <img
-                id="profile-image"
-                src="assets/profile-placeholder.svg"
-                alt="Profile placeholder image"
-                class="h-72 w-full rounded-xl object-cover object-center sm:h-80"
-              />
+            <div class="info-card-title">Before the Session</div>
+            <div class="info-card-sub">For better results, send code and questions beforehand.</div>
+            <ul id="prep-list" class="plain-list"></ul>
+          </div>
+          <div class="info-card">
+            <div class="info-card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
             </div>
-            <dl class="mt-5 grid gap-4 sm:grid-cols-2">
-              <div class="rounded-xl border border-blue-200/35 bg-[#0a1b3f] p-4">
-                <dt class="font-mono text-xs uppercase tracking-[0.12em] text-blue-100">Pricing</dt>
-                <dd class="mt-2 text-xl font-bold text-white">1st hour free</dd>
-                <dd class="text-sm text-blue-50/95">then 10 CHF / hour</dd>
-              </div>
-              <div class="rounded-xl border border-blue-200/35 bg-[#0a1b3f] p-4">
-                <dt class="font-mono text-xs uppercase tracking-[0.12em] text-blue-100">Format</dt>
-                <dd class="mt-2 text-xl font-bold text-white">Live Zoom</dd>
-                <dd class="text-sm text-blue-50/95">1:1 support sessions</dd>
-              </div>
-            </dl>
-          </aside>
-        </section>
+            <div class="info-card-title">Mini AGB</div>
+            <div class="info-card-sub">Simple commitment for trust and confidentiality.</div>
+            <ul id="agb-list" class="plain-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
 
-        <section class="mt-14 grid gap-6 lg:grid-cols-2">
-          <article
-            class="animate-rise rounded-2xl border border-blue-mist/45 bg-night-soft/95 p-6 shadow-aura"
-            style="animation-delay: 180ms"
-          >
-            <h2 class="text-2xl font-bold text-white">What I Did</h2>
-            <p class="mt-2 text-sm text-slate-200">
-              Add your real achievements in <code class="rounded bg-night/90 px-1.5 py-0.5 font-mono text-xs text-blue-100">script.js</code>.
-            </p>
-            <ul id="achievements-list" class="mt-5 space-y-3"></ul>
-          </article>
-
-          <article
-            class="animate-rise rounded-2xl border border-blue-mist/45 bg-night-soft/95 p-6 shadow-aura"
-            style="animation-delay: 240ms"
-          >
-            <h2 class="text-2xl font-bold text-white">How I Help</h2>
-            <p class="mt-2 text-sm text-slate-200">
-              Sessions are practical, clear, and focused on your code.
-            </p>
-            <ul id="services-list" class="mt-5 space-y-3"></ul>
-          </article>
-        </section>
-
-        <section
-          class="mt-8 animate-rise rounded-2xl border border-blue-mist/45 bg-gradient-to-r from-blue-deep/95 to-night-soft/95 p-6 shadow-aura"
-          style="animation-delay: 300ms"
-          aria-labelledby="pricing-title"
-        >
-          <h2 id="pricing-title" class="text-2xl font-bold text-white">Pricing and Session Rules</h2>
-          <p class="mt-3 max-w-3xl text-blue-50">
-            First hour is free for every new student. After that, sessions cost
-            <strong class="text-white">10 CHF per additional hour</strong>. You choose what you want to work on:
-            assignments, debugging, project feedback, or understanding difficult concepts.
-          </p>
-        </section>
-
-        <section class="mt-8 grid gap-6 lg:grid-cols-2">
-          <article
-            class="animate-rise rounded-2xl border border-blue-mist/45 bg-night-soft/95 p-6 shadow-aura"
-            style="animation-delay: 330ms"
-            aria-labelledby="prep-title"
-          >
-            <h2 id="prep-title" class="text-2xl font-bold text-white">Before the Session</h2>
-            <p class="mt-2 text-sm text-slate-200">
-              For better results, send your questions and code beforehand.
-            </p>
-            <ul id="prep-list" class="mt-5 space-y-3"></ul>
-          </article>
-
-          <article
-            class="animate-rise rounded-2xl border border-blue-mist/45 bg-night-soft/95 p-6 shadow-aura"
-            style="animation-delay: 345ms"
-            aria-labelledby="agb-title"
-          >
-            <h2 id="agb-title" class="text-2xl font-bold text-white">Mini AGB (Short Version)</h2>
-            <p class="mt-2 text-sm text-slate-200">
-              Simple commitment for trust and confidentiality.
-            </p>
-            <ul id="agb-list" class="mt-5 space-y-3"></ul>
-          </article>
-        </section>
-
-        <section
-          class="mt-8 animate-rise rounded-2xl border border-blue-mist/45 bg-night-soft/95 p-6 shadow-aura"
-          style="animation-delay: 360ms"
-          aria-labelledby="contact-title"
-        >
-          <h2 id="contact-title" class="text-2xl font-bold text-white">Contact and Booking</h2>
-          <p class="mt-3 max-w-3xl text-blue-50">
-            Reach out to ask questions or book a Zoom call directly.
-          </p>
-          <p class="mt-3 max-w-3xl text-blue-50">
-            To prepare the discussion, please send your questions and code before the call.
-          </p>
-          <p class="mt-4 text-sm text-slate-200">
-            Contact email:
-            <span id="email-text" class="rounded border border-blue-200/35 bg-night/90 px-2 py-1 font-mono text-blue-50">you@example.com</span>
-          </p>
-        </section>
-
-        <footer class="mt-10 border-t border-blue-200/30 py-6 text-sm text-blue-100/90">
-          <p><span id="year"></span> • Built for GitHub Pages</p>
-        </footer>
-      </main>
+    <!-- ── Contact ────────────────────────────────────────────── -->
+    <div class="contact-band" id="contact">
+      <div class="container">
+        <div class="section-label" style="justify-content:center;">Contact</div>
+        <h2 class="section-title" style="margin-top:8px;">Ready to level up?</h2>
+        <p class="section-sub" style="margin:10px auto 0;">Book a Zoom session or send a message — first hour is completely free.</p>
+        <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:30px;">
+          <a id="contact-book" href="#" class="btn btn-primary" style="font-size:15px;padding:13px 26px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Book via Calendly
+          </a>
+          <a id="contact-email" href="#" class="btn btn-ghost" style="font-size:15px;padding:13px 26px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            Email Me
+          </a>
+        </div>
+        <div class="email-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <span id="email-text">you@example.com</span>
+        </div>
+      </div>
     </div>
+
+    <!-- ── Footer ─────────────────────────────────────────────── -->
+    <footer>
+      <div class="foot-inner">
+        <span><span id="year"></span> · Code Coaching · Built for GitHub Pages</span>
+        <span style="font-family:var(--mono);font-size:12px;color:var(--dim);">v1.0.0</span>
+      </div>
+    </footer>
 
     <script src="script.js"></script>
   </body>

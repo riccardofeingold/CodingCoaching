@@ -30,27 +30,108 @@ const profileData = {
   ]
 };
 
+// ── SVG icons for service cards (cycles if more than 6 services) ──────────
+const SERVICE_ICONS = [
+  // terminal / code
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
+  </svg>`,
+  // bug / debug
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M8 6.01V6a4 4 0 018 0v.01M3 10h18M5 10v9a2 2 0 002 2h10a2 2 0 002-2v-9M3 14h4m10 0h4"/>
+  </svg>`,
+  // code review
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/>
+  </svg>`,
+  // book / concepts
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/>
+  </svg>`,
+  // lightbulb / ideas
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M9 18h6M10 22h4M12 2a7 7 0 017 7c0 2.62-1.44 4.9-3.56 6.14L15 17H9l-.44-1.86A7 7 0 015 9a7 7 0 017-7z"/>
+  </svg>`,
+  // layers / project
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+  </svg>`,
+];
+
 function setText(id, value) {
   const el = document.getElementById(id);
-  if (!el) return;
-  el.textContent = value;
+  if (el) el.textContent = value;
 }
 
-function createListItem(text) {
+// Service card — used in the 3-column grid
+function createServiceCard(text, index) {
   const li = document.createElement("li");
-  li.className =
-    "rounded-xl border border-blue-200/35 bg-night/80 px-4 py-3 text-slate-100 shadow-sm";
-  li.textContent = text;
+  li.className = "svc-card";
+
+  // Split on the first " (" to get a short title vs detail
+  const parenIdx = text.indexOf(" (");
+  const title  = parenIdx > -1 ? text.slice(0, parenIdx) : text.split(" ").slice(0, 5).join(" ");
+  const detail = parenIdx > -1 ? text.slice(parenIdx + 1) : "";
+
+  const icon = document.createElement("div");
+  icon.className = "svc-icon";
+  icon.innerHTML = SERVICE_ICONS[index % SERVICE_ICONS.length];
+
+  const titleEl = document.createElement("div");
+  titleEl.className = "svc-title";
+  titleEl.textContent = title;
+
+  li.appendChild(icon);
+  li.appendChild(titleEl);
+
+  if (detail) {
+    const body = document.createElement("div");
+    body.className = "svc-body";
+    body.textContent = detail;
+    li.appendChild(body);
+  }
+
   return li;
 }
 
-function renderList(id, items) {
+// Achievement item — dot + text
+function createAchievementItem(text) {
+  const li = document.createElement("li");
+  li.className = "ach-item";
+
+  const dot = document.createElement("span");
+  dot.className = "ach-dot";
+
+  const span = document.createElement("span");
+  span.textContent = text;
+
+  li.appendChild(dot);
+  li.appendChild(span);
+  return li;
+}
+
+// Plain list item — arrow + text (prep & AGB)
+function createPlainItem(text) {
+  const li = document.createElement("li");
+  li.className = "plain-li";
+
+  const arrow = document.createElement("span");
+  arrow.className = "plain-li-arrow";
+  arrow.textContent = "›";
+
+  const span = document.createElement("span");
+  span.textContent = text;
+
+  li.appendChild(arrow);
+  li.appendChild(span);
+  return li;
+}
+
+function renderList(id, items, factory) {
   const list = document.getElementById(id);
   if (!list) return;
   list.innerHTML = "";
-  items.forEach((item) => {
-    list.appendChild(createListItem(item));
-  });
+  items.forEach((item, i) => list.appendChild(factory(item, i)));
 }
 
 function isCalendlyConfigured(url) {
@@ -60,45 +141,52 @@ function isCalendlyConfigured(url) {
 }
 
 function configureCtas() {
-  const bookLink = document.getElementById("book-link");
-  const emailLink = document.getElementById("email-link");
-  const hint = document.getElementById("calendly-hint");
+  const hint        = document.getElementById("calendly-hint");
+  const bookIds     = ["book-link", "pricing-cta", "contact-book", "nav-cta"];
+  const emailIds    = ["email-link", "contact-email"];
+  const emailSubject = encodeURIComponent("Zoom coding coaching request");
 
-  if (bookLink) {
+  bookIds.forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
     if (isCalendlyConfigured(profileData.calendlyUrl)) {
-      bookLink.href = profileData.calendlyUrl;
-      bookLink.target = "_blank";
-      bookLink.rel = "noopener noreferrer";
-      hint?.classList.add("hidden");
+      el.href   = profileData.calendlyUrl;
+      el.target = "_blank";
+      el.rel    = "noopener noreferrer";
     } else {
-      bookLink.href = "#";
-      bookLink.setAttribute("aria-disabled", "true");
-      bookLink.classList.add("pointer-events-none", "opacity-60");
-      if (hint) {
-        hint.textContent =
-          "Set your Calendly link in script.js (profileData.calendlyUrl) to enable direct booking.";
-        hint.classList.remove("hidden");
-      }
+      el.href = "#contact";
+      el.classList.add("btn-disabled");
     }
-  }
+  });
 
-  if (emailLink) {
-    const subject = encodeURIComponent("Zoom coding coaching request");
-    emailLink.href = `mailto:${profileData.email}?subject=${subject}`;
+  emailIds.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.href = `mailto:${profileData.email}?subject=${emailSubject}`;
+  });
+
+  if (!isCalendlyConfigured(profileData.calendlyUrl) && hint) {
+    hint.textContent =
+      "Set your Calendly link in script.js (profileData.calendlyUrl) to enable direct booking.";
+    hint.classList.remove("hidden");
   }
 }
 
 function hydratePage() {
-  setText("name", profileData.name);
-  setText("headline", profileData.headline);
-  setText("bio", profileData.bio);
+  // Text fields
+  setText("headline",   profileData.headline);
+  setText("bio",        profileData.bio);
+  setText("name",       profileData.name);       // hero h2 inline name
+  setText("about-name", profileData.name);        // profile card
+  setText("nav-name",   profileData.name);        // nav brand
   setText("email-text", profileData.email);
-  setText("year", new Date().getFullYear().toString());
+  setText("year",       new Date().getFullYear().toString());
 
-  renderList("achievements-list", profileData.achievements);
-  renderList("services-list", profileData.services);
-  renderList("prep-list", profileData.preparation);
-  renderList("agb-list", profileData.agb);
+  // Lists
+  renderList("services-list",    profileData.services,    createServiceCard);
+  renderList("achievements-list",profileData.achievements, createAchievementItem);
+  renderList("prep-list",        profileData.preparation,  createPlainItem);
+  renderList("agb-list",         profileData.agb,          createPlainItem);
+
   configureCtas();
 }
 
